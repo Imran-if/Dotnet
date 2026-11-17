@@ -7,15 +7,13 @@ EXPOSE 443
 # Stage 2: Build the application
 FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
 WORKDIR /src
-
 COPY . .
-RUN dotnet restore "aspnetapp.sln"
-RUN dotnet build "aspnetapp.sln" -c Release -o /src/build
+RUN dotnet restore "aspnetapp.csproj"
+RUN dotnet build "aspnetapp.csproj" -c Release -o /src/build
 
 # Stage 3: Publish the application
 FROM build AS publish
-WORKDIR /src
-RUN dotnet publish "aspnetapp.sln" -c Release -o /app/publish
+RUN dotnet publish "aspnetapp.csproj" -c Release -o /app/publish
 
 # Stage 4: Final image
 FROM base AS final
