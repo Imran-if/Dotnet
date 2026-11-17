@@ -7,6 +7,7 @@ EXPOSE 443
 # Stage 2: Build the application
 FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
 WORKDIR /src
+COPY aspnetapp.sln .
 COPY . .
 RUN dotnet restore "aspnetapp.sln"
 RUN dotnet build "aspnetapp.sln" -c Release -o /app/src
