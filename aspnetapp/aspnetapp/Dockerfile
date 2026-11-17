@@ -10,7 +10,7 @@ WORKDIR /src
 
 COPY . .
 RUN dotnet restore "aspnetapp.sln"
-RUN dotnet build "aspnetapp.sln" -c Release
+RUN dotnet build "aspnetapp.sln" -c Release -o /src/build
 
 # Stage 3: Publish the application
 FROM build AS publish
