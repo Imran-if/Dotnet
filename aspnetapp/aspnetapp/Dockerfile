@@ -1,5 +1,7 @@
 # Stage 1: Base image
 FROM mcr.microsoft.com/dotnet/aspnet:7.0 AS base
+ARG ENV_VAR
+ENV ASPNETCORE_ENVIRONMENT=$ENV_VAR
 WORKDIR /app
 EXPOSE 80
 EXPOSE 443
