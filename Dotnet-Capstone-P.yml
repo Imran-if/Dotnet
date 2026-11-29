@@ -11,6 +11,27 @@ steps:
   inputs:
     packageType: 'sdk'
     version: '7.x'
-
+- task: DotNetCoreCLI@2
+  inputs:
+    command: 'restore'
+    projects: 'aspnetapp/aspnetapp.sln'
+    feedsToUse: 'select'
+- task: DotNetCoreCLI@2
+  inputs:
+    command: 'build'
+    projects: 'aspnetapp/aspnetapp.sln'
+    arguments: '-c $(buildConfiguration)'
+- task: DotNetCoreCLI@2
+  inputs:
+    command: 'publish'
+    publishWebProjects: false
+    projects: 'aspnetapp/aspnetapp/aspnetapp.csproj'
+    arguments: '-c $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish'
+    modifyOutputPath: false
+- task: PublishPipelineArtifact@1
+  inputs:
+    targetPath: '$(Build.ArtifactStagingDirectory)/publish'
+    artifact: 'Abhi-YAML1'
+    publishLocation: 'pipeline'
 
 
