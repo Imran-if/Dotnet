@@ -1,0 +1,51 @@
+trigger:
+  - Development
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
+stages:
+  - stage: BuildStage
+    displayName: 'Stage 1: Restore & Build'
+    jobs:
+      - job: BuildJob
+        displayName: 'Build .NET Project'
+        steps:
+          - task: DotNetCoreCLI@2
+            displayName: 'Restore Dependencies'
+            inputs:
+              command: 'restore'
+              projects: 'aspnetapp/**/*.csproj'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'Build Solution'
+            inputs:
+              command: 'build'
+              projects: 'aspnetapp/**/*.csproj'
+              arguments: '--configuration $(buildConfiguration) --no-restore'
+
+  - stage: PackageStage
+    displayName: 'Stage 2: Publish & Package Artifact'
+    dependsOn: BuildStage
+    condition: succeeded()
+    jobs:
+      - job: PackageJob
+        displayName: 'Publish ZIP Artifact'
+        steps:
+          - task: DotNetCoreCLI@2
+            displayName: 'Publish .NET Web App'
+            inputs:
+              command: 'publish'
+              publishWebProjects: false
+              projects: 'aspnetapp/**/*.csproj'
+              arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+              zipAfterPublish: true
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Upload Artifact Drop'
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+              ArtifactName: 'dotnet-multistage-drop'
