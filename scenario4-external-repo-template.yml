@@ -1,0 +1,19 @@
+trigger:
+  - Development
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+resources:
+  repositories:
+    - repository: externalTemplates
+      type: git
+      name: SkillIT-Batch-3/LnDotnet-Templates
+      ref: refs/heads/main
+
+stages:
+  - template: ci/dotnet-ci-template.yml@externalTemplates
+    parameters:
+      buildConfiguration: 'Release'
+      projectPath: 'aspnetapp/**/*.csproj'
+      artifactName: 'lndotnet-external-drop'
