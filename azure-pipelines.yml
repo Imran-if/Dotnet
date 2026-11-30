@@ -1,17 +1,42 @@
-resources:
-  repositories:
-    - repository: Pipelines
-      type: git
-      name: Pipelines
-      ref: 'main'
-variables:
-- name: buildprojects
-  value: '**/*.sln'
-- name: BuildConfiguration
-  value: 'Release'
+trigger:
+- Harsha-YAML
 
-stages:
-  - stage:
-    jobs:
-      - template: BuildPipelines/dotnet.yml@Pipelines
+variables:
+- name: BuildParameters.RestoreBuildProjects
+  value: '**/*.sln'
+name: $(date:yyyyMMdd)$(rev:.r)
+jobs:
+- job: Job_1
+  displayName: Agent job 1
+  pool:
+    vmImage: windows-latest
+  steps:
+  - checkout: self
+    fetchDepth: 1
+  - task: DotNetCoreCLI@2
+    displayName: Restore
+    inputs:
+      command: restore
+      projects: $(BuildParameters.RestoreBuildProjects)
+  - task: DotNetCoreCLI@2
+    displayName: Build
+    inputs:
+      projects: $(BuildParameters.RestoreBuildProjects)
+      arguments: --configuration $(BuildConfiguration)
+  - task: DotNetCoreCLI@2
+    displayName: Publish
+    inputs:
+      command: publish
+      publishWebProjects: True
+      projects: $(BuildParameters.RestoreBuildProjects)
+      arguments: --configuration $(BuildConfiguration) --output $(build.artifactstagingdirectory)
+      zipAfterPublish: True
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Artifact
+    condition: succeededOrFailed()
+    inputs:
+      PathtoPublish: $(build.artifactstagingdirectory)
+      TargetPath: '\\my\share\$(Build.DefinitionName)\$(Build.BuildNumber)'
+...
+
   
