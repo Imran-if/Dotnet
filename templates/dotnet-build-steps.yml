@@ -1,0 +1,30 @@
+parameters:
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: projectPath
+    type: string
+    default: 'aspnetapp/**/*.csproj'
+
+steps:
+  - task: DotNetCoreCLI@2
+    displayName: 'Template: Restore Packages'
+    inputs:
+      command: 'restore'
+      projects: '${{ parameters.projectPath }}'
+
+  - task: DotNetCoreCLI@2
+    displayName: 'Template: Build (${{ parameters.buildConfiguration }})'
+    inputs:
+      command: 'build'
+      projects: '${{ parameters.projectPath }}'
+      arguments: '--configuration ${{ parameters.buildConfiguration }} --no-restore'
+
+  - task: DotNetCoreCLI@2
+    displayName: 'Template: Publish App'
+    inputs:
+      command: 'publish'
+      publishWebProjects: false
+      projects: '${{ parameters.projectPath }}'
+      arguments: '--configuration ${{ parameters.buildConfiguration }} --output $(Build.ArtifactStagingDirectory)'
+      zipAfterPublish: true
