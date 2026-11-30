@@ -1,0 +1,22 @@
+trigger:
+  - Development
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: BuildWithTemplate
+    displayName: 'Build Using Internal Repo Template'
+    jobs:
+      - job: DotNetJob
+        steps:
+          - template: templates/dotnet-build-steps.yml
+            parameters:
+              buildConfiguration: 'Release'
+              projectPath: 'aspnetapp/**/*.csproj'
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish Build Drop'
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+              ArtifactName: 'same-repo-template-drop'
